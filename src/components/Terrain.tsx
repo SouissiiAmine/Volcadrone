@@ -92,7 +92,12 @@ export default function Terrain() {
 
     const marks = puys.marks.map((m) => ({ ...m, el: hero.querySelector<HTMLElement>(`[data-mark="${m.id}"]`), p: [0, 0, 0] }));
     const tele = hero.querySelector<HTMLElement>("[data-tele]");
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Sans carte graphique (rendu logiciel), le relief n'est redessiné qu'au défilement
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const soft = /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+    const still = soft || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Sur téléphone, 30 images/s suffisent pour la lente rotation
+    const step = matchMedia("(pointer: coarse)").matches ? 1000 / 30 - 2 : 0;
     let raf = 0, visible = true, ready = false, t = 0, last = 0, count = 0, w = 1, h = 1;
     const m = { x: 0, y: 0, tx: 0, ty: 0 };
 
@@ -105,7 +110,10 @@ export default function Terrain() {
 
     const img = new Image();
     img.decoding = "async";
-    img.src = "/media/puys.png";
+    // Chargé une fois la page affichée, pour ne pas retarder le premier rendu
+    const later = (f: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(f, { timeout: 2500 }) : setTimeout(f, 1200));
+    const boot = () => later(() => { img.src = "/media/puys.png"; });
+    if (document.readyState === "complete") boot(); else addEventListener("load", boot, { once: true });
     img.onload = () => {
       const c = document.createElement("canvas");
       c.width = c.height = N;
@@ -205,9 +213,10 @@ export default function Terrain() {
     };
 
     const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < step) return;
       t += Math.min((now - last) / 1000, 0.05); last = now;
       draw();
-      raf = requestAnimationFrame(loop);
     };
     const start = () => {
       cancelAnimationFrame(raf);
@@ -216,7 +225,7 @@ export default function Terrain() {
       raf = requestAnimationFrame(loop);
     };
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.5 : 2);
+      const dpr = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.25 : 2);
       w = cv.width = Math.round(cv.clientWidth * dpr);
       h = cv.height = Math.round(cv.clientHeight * dpr);
       gl.viewport(0, 0, w, h);
@@ -240,6 +249,7 @@ export default function Terrain() {
 
     return () => {
       cancelAnimationFrame(raf);
+      removeEventListener("load", boot);
       ro.disconnect(); io.disconnect(); mo.disconnect();
       scheme.removeEventListener("change", onScheme);
       removeEventListener("pointermove", onMove);

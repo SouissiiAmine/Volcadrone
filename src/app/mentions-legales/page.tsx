@@ -46,12 +46,21 @@ export default function Legal() {
           <p>Les textes, images, vidéos et logos de ce site sont la propriété de {site.name}, sauf mention contraire. Toute reproduction sans autorisation écrite préalable est interdite.</p>
         </Block>
         <Block id="donnees" title="Données personnelles">
-          <p>Le formulaire de contact collecte votre nom, votre e-mail, votre téléphone (facultatif) et votre message, dans le seul but de répondre à votre demande. Base légale : votre consentement.</p>
+          <p>Le formulaire de contact collecte votre nom, votre téléphone, le nom de votre entreprise, la formule et l&apos;estimation choisies et, si vous le souhaitez, un message, dans le seul but de vous recontacter. Base légale : votre consentement. Les messages sont transmis par e-mail via le prestataire Resend.</p>
+          <p>La prise de rendez-vous est assurée par Calendly : les informations saisies dans le calendrier sont traitées par ce service.</p>
           <p>Ces données ne sont ni revendues ni utilisées à des fins publicitaires. Elles sont conservées au maximum trois ans après le dernier échange.</p>
           <p>Conformément au RGPD et à la loi Informatique et Libertés, vous disposez d&apos;un droit d&apos;accès, de rectification, d&apos;effacement et d&apos;opposition. Pour l&apos;exercer, écrivez à <a className="underline underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
         </Block>
-        <Block title="Cookies">
-          <p>Ce site n&apos;utilise aucun cookie de mesure d&apos;audience ou publicitaire. Seul votre choix de thème clair ou sombre est mémorisé dans votre navigateur.</p>
+        <Block id="cookies" title="Cookies">
+          {site.analytics.metaPixel || site.analytics.ga4 ? (
+            <>
+              <p>Avec votre accord uniquement, ce site utilise des cookies de mesure d&apos;audience (Google Analytics 4) et de mesure publicitaire (Meta Pixel) pour savoir quelles pages et quelles publicités vous ont amené ici. Aucun de ces cookies n&apos;est déposé si vous refusez.</p>
+              <p>Votre choix est conservé dans votre navigateur et vous pouvez le modifier à tout moment avec le lien « Cookies » en bas de page. Les cookies de mesure ont une durée de vie maximale de 13 mois.</p>
+            </>
+          ) : (
+            <p>Ce site n&apos;utilise aucun cookie de mesure d&apos;audience ou publicitaire.</p>
+          )}
+          <p>Votre choix de thème clair ou sombre est mémorisé dans votre navigateur, sans cookie.</p>
         </Block>
         <Block title="Réglementation drone">
           <p>Les vols sont réalisés dans le respect de la réglementation européenne (AESA) et française (DGAC) applicable aux aéronefs sans équipage à bord.</p>

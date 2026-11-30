@@ -222,13 +222,26 @@ details[open] .chev { transform: rotate(45deg); }
 .cmp .raw img { filter: saturate(.32) contrast(.66) brightness(1.13) sepia(.08); }
 .cmp .bar { left: var(--x); }
 
-/* ---------- Carte de couverture ---------- */
-.map3d { transform: rotateX(var(--rx, 38deg)) rotateZ(var(--rz, -8deg)); transform-style: preserve-3d; transition: transform 1s cubic-bezier(.16,1,.3,1); }
+/* ---------- Carte des zones de déplacement ---------- */
+.zmap .z1 { fill: #5ceb0f; fill-opacity: .9; }
+.zmap .z2 { fill: #5ceb0f; fill-opacity: .3; stroke: #5ceb0f; stroke-opacity: .6; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.zmap .z3 { fill: #5ceb0f; fill-opacity: .12; stroke: #5ceb0f; stroke-opacity: .5; stroke-width: 1px; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.zmap .lead { fill: none; stroke: #5ceb0f; stroke-width: 1px; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.zmap .frame-line { stroke: var(--line2); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ztag { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: .4rem; padding: .2rem .5rem; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.town { position: absolute; z-index: 4; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; transform: translate(-50%, -50%); }
+.town i { width: .4rem; height: .4rem; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 1.5px var(--bg); transition: transform .2s; }
+.town.z1 i { background: #11100d; box-shadow: 0 0 0 1.5px #ece8de; }
+.town.home i { width: .6rem; height: .6rem; border-radius: 0; rotate: 45deg; }
+.town span { position: absolute; left: calc(50% + .45rem); top: 50%; transform: translateY(-50%); font-size: 10px; font-weight: 500; line-height: 1; white-space: nowrap; color: var(--fg); pointer-events: none; }
+.town.z1 span { color: #11100d; }
+.town.l span { left: auto; right: calc(50% + .45rem); }
+.town.on, .town:focus-visible { z-index: 6; }
+.town.on i, .town:hover i, .town:focus-visible i { transform: scale(1.9); background: #5ceb0f; box-shadow: 0 0 0 1.5px #11100d; }
+.zsw { width: 1.1rem; height: 1.1rem; flex: none; border-radius: 50%; background: #5ceb0f; }
+.zsw.z2 { opacity: .45; } .zsw.z3 { opacity: .2; box-shadow: inset 0 0 0 1px #5ceb0f; }
+.zsw.zx { background: none; border: 1.5px dashed var(--accent); }
 .relief { filter: var(--rf); mix-blend-mode: var(--rb); opacity: var(--ro); }
-.pin { transform: translate(-50%, -50%) translateZ(1px); }
-.pin .stem { transform-origin: bottom; transform: rotateX(calc(-1 * var(--rx, 38deg))); }
-.ring { border: 1px dashed var(--line2); border-radius: 50%; transform: translate(-50%, -50%); }
-.ring-pulse { animation: pulse 3.2s cubic-bezier(.2,.7,.2,1) infinite; }
 
 /* ---------- Matériel : vue éclatée ---------- */
 .explode { transform-style: preserve-3d; transform: rotateX(56deg) rotateZ(-32deg); transition: transform 1s cubic-bezier(.16,1,.3,1); }
@@ -245,14 +258,8 @@ details[open] .chev { transform: rotate(45deg); }
 }
 
 /* ---------- Cartes d'embarquement ---------- */
-.ticket { --notch: 14px; mask: radial-gradient(circle var(--notch) at 0 var(--cut, 70%), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--notch) at 100% var(--cut, 70%), #0000 98%, #000) right / 51% 100% no-repeat; }
-.perf { background: repeating-linear-gradient(90deg, var(--line2) 0 6px, transparent 6px 12px); height: 1px; }
-.barcode { background: repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 3px, currentColor 3px 5px, transparent 5px 6px, currentColor 6px 7px, transparent 7px 10px); }
 
 /* ---------- Tampons ---------- */
-.stamp svg { animation: spin 40s linear infinite; }
-.stamp[data-live] svg { animation-duration: 8s; }
-@media (hover: hover) { .stamp:hover svg { animation-duration: 8s; } }
 
 /* ---------- Méthode : tracé de vol ---------- */
 .wp-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -264,7 +271,6 @@ details[open] .chev { transform: rotate(45deg); }
   @media (prefers-reduced-motion: no-preference) {
     .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
     .wp-line { animation: dash linear both; animation-timeline: view(); animation-range: entry 30% cover 60%; }
-    .grow { animation: grow linear both; animation-timeline: view(); animation-range: entry 10% cover 45%; }
   }
 }
 @supports not (animation-timeline: view()) { .wp-line { stroke-dashoffset: 0; } }
@@ -275,10 +281,8 @@ details[open] .chev { transform: rotate(45deg); }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 @keyframes reveal { from { opacity: 0; transform: translate3d(0, 40px, 0); } }
 @keyframes dash { to { stroke-dashoffset: 0; } }
-@keyframes grow { from { transform: scaleX(0); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes blink { 50% { opacity: 0; } }
-@keyframes pulse { from { width: 0; height: 0; opacity: 1; } to { width: 60%; height: 60%; opacity: 0; } }
 
 
 /* ---------- Drone (pied de page) ---------- */
@@ -302,3 +306,219 @@ details[open] .chev { transform: rotate(45deg); }
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .scribble path { stroke-dashoffset: 0; }
 }
+
+/* ---------- Tarifs (fichier fourni par Volcadrone, couleurs liées au thème) ---------- */
+  .vd-tarifs {
+    --vd-bg: var(--bg2);
+    --vd-card: color-mix(in srgb, var(--fg) 5%, var(--bg2));
+    --vd-ink: var(--fg);
+    --vd-muted: var(--mute);
+    --vd-green: var(--accent); /* texte et traits : vert lisible dans les deux thèmes */
+    --vd-line: var(--line2);
+    background: var(--vd-bg);
+    color: var(--vd-ink);
+    font-family: var(--font-archivo), system-ui, sans-serif;
+    padding: 6rem 0;
+  }
+  .vd-tarifs * { box-sizing: border-box; }
+  .vd-top {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono), monospace; font-size: 11px;
+    letter-spacing: .08em; color: var(--vd-muted); padding: 0 16px 24px;
+  }
+  .vd-top b { color: var(--vd-green); font-weight: 500; margin-right: 10px; }
+  .vd-head {
+    display: grid; grid-template-columns: 1fr minmax(260px, 360px);
+    align-items: end; gap: 32px; padding: 0 0 40px;
+  }
+  .vd-title { margin: 0; line-height: .86; }
+  .vd-title .l1 {
+    display: block; font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62;
+    font-size: clamp(40px, 10vw, 128px); text-transform: uppercase; letter-spacing: -.01em;
+  }
+  .vd-title .l2 {
+    display: block; font-family: var(--font-serif), Georgia, serif; font-style: italic;
+    font-weight: 400; color: var(--vd-green); font-size: clamp(42px, 11vw, 140px);
+  }
+  .vd-intro { color: var(--vd-muted); font-size: 15px; line-height: 1.6; margin: 0 16px 18px 0; }
+
+  .vd-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .vd-card {
+    position: relative; background: var(--vd-card); padding: 26px 22px 24px;
+    display: flex; flex-direction: column;
+  }
+  .vd-card.is-hot { background: #5ceb0f; color: #0d0d0d; }
+  .vd-meta {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 36px;
+  }
+  .vd-name {
+    font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 44px; line-height: 1;
+    text-transform: uppercase; margin: 0; color: var(--vd-green);
+  }
+  .vd-card.is-hot .vd-name { color: #0d0d0d; }
+  .vd-sub {
+    font-family: var(--font-serif), Georgia, serif; font-style: italic;
+    font-size: 22px; margin: 4px 0 24px;
+  }
+  .vd-list { list-style: none; padding: 0; margin: 0 0 28px; flex: 1; }
+  .vd-list li { font-size: 14.5px; line-height: 1.45; padding: 5px 0 5px 28px; position: relative; }
+  .vd-list li::before { content: "—"; position: absolute; left: 0; }
+
+  /* perforation du billet */
+  .vd-perf { position: relative; border-top: 1.5px dashed var(--vd-line); margin: 0 -22px 22px; }
+  .vd-card.is-hot .vd-perf { border-color: rgba(0,0,0,.35); }
+  .vd-perf::before, .vd-perf::after {
+    content: ""; position: absolute; top: -11px; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--vd-bg);
+  }
+  .vd-perf::before { left: -10px; }
+  .vd-perf::after { right: -10px; }
+
+  .vd-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  .vd-from {
+    font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; opacity: .75; margin-bottom: 4px;
+  }
+  .vd-price {
+    font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 54px; line-height: 1; white-space: nowrap;
+  }
+  .vd-price small { font-family: var(--font-archivo), sans-serif; font-size: 15px; font-weight: 500; margin-left: 4px; }
+  .vd-barcode {
+    width: 76px; height: 44px; flex: none;
+    background: repeating-linear-gradient(90deg,
+      currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px,
+      currentColor 8px 11px, transparent 11px 12px, currentColor 12px 13px, transparent 13px 16px);
+    opacity: .85;
+  }
+
+  /* destinations = plateformes */
+  .vd-dest { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
+  .vd-dest-lbl { font-family: var(--font-mono), monospace; font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; opacity: .6; }
+  .vd-dest-icons { display: flex; gap: 12px; }
+  .vd-dest svg { width: 18px; height: 18px; fill: var(--vd-green); }
+  .vd-card.is-hot .vd-dest svg { fill: #0d0d0d; }
+
+  /* tampon "Sans engagement" */
+  .vd-stamp {
+    align-self: flex-end; margin: -6px 8px 22px 0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px 14px 7px; color: #0d0d0d;
+    border: 3px solid currentColor; border-radius: 6px;
+    outline: 1.5px solid currentColor; outline-offset: 3px;
+    transform: rotate(-12deg); opacity: .82; mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .vd-stamp .s1, .vd-stamp .s3 {
+    font-family: var(--font-mono), monospace; font-size: 10px; font-weight: 500;
+    letter-spacing: .25em; text-transform: uppercase;
+  }
+  .vd-stamp .s2 {
+    font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 26px; line-height: 1.05;
+    text-transform: uppercase; letter-spacing: .02em;
+    border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    padding: 1px 2px; margin: 3px 0;
+  }
+
+  /* vol affrété : billet horizontal */
+  .vd-charter {
+    margin-top: 20px; display: grid; grid-template-columns: 1fr 260px;
+    background: var(--vd-card); position: relative;
+  }
+  .vd-ch-main { padding: 26px 26px 26px 22px; }
+  .vd-ch-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+  .vd-ch-head .vd-sub { margin-bottom: 0; }
+  .vd-ch-q {
+    margin: 0 0 6px; font-family: var(--font-serif), Georgia, serif; font-style: italic;
+    font-size: 26px; color: var(--vd-ink); text-align: right;
+  }
+  .vd-goals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .vd-goal { border: 1px solid var(--vd-line); padding: 14px 14px 16px; transition: border-color .2s; }
+  .vd-goal:hover { border-color: var(--vd-green); }
+  .vd-gate {
+    font-family: var(--font-mono), monospace; font-size: 10px; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--vd-green);
+  }
+  .vd-goal h4 {
+    margin: 8px 0 6px; font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; 
+    font-size: 24px; text-transform: uppercase; letter-spacing: .01em;
+  }
+  .vd-goal p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--vd-muted); }
+  .vd-goal.is-conv { border-color: var(--vd-green); position: relative; }
+  .vd-mini-stamp {
+    position: absolute; top: 12px; right: 10px; transform: rotate(8deg);
+    font-family: var(--font-archivo), sans-serif; font-weight: 800; font-stretch: 62%; font-variation-settings: "wdth" 62; font-size: 15px; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--vd-green); padding: 3px 8px;
+    border: 2px solid currentColor; border-radius: 4px;
+    outline: 1px solid currentColor; outline-offset: 2px; opacity: .9;
+  }
+  .vd-conv-list { list-style: none; padding: 0; margin: 12px 0 0; }
+  .vd-conv-list li {
+    font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .03em;
+    text-transform: uppercase; color: var(--vd-ink); padding: 5px 0 5px 16px; position: relative;
+    border-top: 1px dotted var(--vd-line);
+  }
+  .vd-conv-list li::before { content: "+"; position: absolute; left: 0; color: var(--vd-green); }
+  .vd-goal p.vd-conv-note { margin-top: 10px; font-size: 12px; font-style: italic; }
+  .vd-ch-stub {
+    border-left: 1.5px dashed var(--vd-line); padding: 26px 22px;
+    display: flex; flex-direction: column; justify-content: flex-end; position: relative;
+  }
+  .vd-ch-stub::before, .vd-ch-stub::after {
+    content: ""; position: absolute; left: -11px; width: 20px; height: 20px;
+    border-radius: 50%; background: var(--vd-bg);
+  }
+  .vd-ch-stub::before { top: -10px; }
+  .vd-ch-stub::after { bottom: -10px; }
+  .vd-ch-price { font-size: 44px; color: var(--vd-green); }
+  .vd-ch-txt { font-size: 13.5px; line-height: 1.45; color: var(--vd-muted); margin: 10px 0 18px; }
+  .vd-cta {
+    display: block; text-align: center; background: #5ceb0f; color: #0d0d0d;
+    font-family: var(--font-mono), monospace; font-size: 12px; font-weight: 500;
+    letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 13px 10px;
+  }
+  .vd-cta:hover { background: var(--vd-ink); color: var(--vd-bg); }
+
+  /* bagages en soute = options */
+  .vd-options {
+    margin-top: 20px; border: 1px solid var(--vd-line); padding: 20px 22px;
+    display: grid; grid-template-columns: 180px 1fr; gap: 16px 24px; align-items: start;
+  }
+  .vd-options h3 {
+    margin: 0; font-family: var(--font-mono), monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--vd-green);
+  }
+  .vd-opt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 32px; }
+  .vd-opt { display: flex; justify-content: space-between; gap: 12px; font-size: 14px;
+    border-bottom: 1px dotted var(--vd-line); padding-bottom: 6px; }
+  .vd-opt span:last-child { color: var(--vd-muted); white-space: nowrap; }
+  .vd-note { margin: 14px 0 0; font-size: 12.5px; color: var(--vd-muted); }
+
+  @media (max-width: 960px) {
+    .vd-head { grid-template-columns: 1fr; }
+    .vd-cards { grid-template-columns: 1fr; }
+    .vd-options { grid-template-columns: 1fr; }
+    .vd-opt-grid { grid-template-columns: 1fr; }
+    .vd-charter { grid-template-columns: 1fr; }
+    .vd-ch-head { flex-direction: column; align-items: flex-start; }
+    .vd-ch-q { text-align: left; }
+    .vd-goals { grid-template-columns: 1fr 1fr; }
+    .vd-ch-stub { border-left: 0; border-top: 1.5px dashed var(--vd-line); }
+    .vd-ch-stub::before, .vd-ch-stub::after { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .vd-goals { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 40rem) { .vd-tarifs { padding: 9rem 0; } }
+  .vd-guarantee {
+    margin: 20px 0 0; border: 1.5px dashed var(--vd-green); padding: 14px 18px;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; font-size: 14.5px; line-height: 1.5;
+  }
+  .vd-guarantee span {
+    font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--vd-green); white-space: nowrap;
+  }
+

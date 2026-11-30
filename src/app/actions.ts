@@ -1,27 +1,28 @@
 "use server";
 
-import { projectTypes, site, type ContactState } from "../lib/site";
+import { redirect } from "next/navigation";
+import { site, type ContactState } from "../lib/site";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
 export async function sendContact(_prev: ContactState, fd: FormData): Promise<ContactState> {
   const values = {
     name: str(fd, "name").slice(0, 120),
-    email: str(fd, "email").slice(0, 200),
     phone: str(fd, "phone").slice(0, 40),
-    subject: str(fd, "subject"),
+    company: str(fd, "company").slice(0, 160),
+    formule: str(fd, "formule").slice(0, 200),
+    city: str(fd, "city").slice(0, 80),
+    price: str(fd, "price").slice(0, 80),
     message: str(fd, "message").slice(0, 5000),
   };
 
   // Champ piège : rempli uniquement par les robots.
-  if (str(fd, "company")) return { status: "ok", message: "Message envoyé." };
+  if (str(fd, "website")) redirect("/merci");
 
   const errors: ContactState["errors"] = {};
   if (values.name.length < 2) errors.name = "Indiquez votre nom.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = "Adresse e-mail invalide.";
-  const type = projectTypes.find(([v]) => v === values.subject);
-  if (!type) errors.subject = "Choisissez un type de projet.";
-  if (values.message.length < 10) errors.message = "Décrivez votre projet en quelques mots.";
+  if (values.phone.replace(/\D/g, "").length < 9) errors.phone = "Numéro de téléphone invalide.";
+  if (values.company.length < 2) errors.company = "Indiquez le nom de votre entreprise.";
   if (fd.get("consent") !== "on") errors.consent = "Votre accord est nécessaire pour vous recontacter.";
   if (Object.keys(errors).length)
     return { status: "error", message: "Vérifiez les champs signalés.", errors, values };
@@ -40,9 +41,17 @@ export async function sendContact(_prev: ContactState, fd: FormData): Promise<Co
       body: JSON.stringify({
         from: process.env.CONTACT_FROM ?? "Volcadrone <onboarding@resend.dev>",
         to: process.env.CONTACT_TO ?? site.email,
-        reply_to: values.email,
-        subject: `Demande de devis — ${type![1]} — ${values.name}`,
-        text: `Nom : ${values.name}\nE-mail : ${values.email}\nTéléphone : ${values.phone || "—"}\nType : ${type![1]}\n\n${values.message}`,
+        subject: `Nouvelle demande — ${values.formule || "Formule à définir"} — ${values.company}`,
+        text: [
+          `Nom : ${values.name}`,
+          `Téléphone : ${values.phone}`,
+          `Entreprise : ${values.company}`,
+          `Formule : ${values.formule || "—"}`,
+          values.city ? `Ville : ${values.city}` : null,
+          values.price ? `Estimation : ${values.price}` : null,
+          "",
+          values.message || "(pas de message)",
+        ].filter((l) => l !== null).join("\n"),
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -52,5 +61,5 @@ export async function sendContact(_prev: ContactState, fd: FormData): Promise<Co
     return { status: "error", message: fallback, values };
   }
 
-  return { status: "ok", message: "Message envoyé. Nous vous répondons sous 24 h ouvrées." };
+  redirect("/merci");
 }

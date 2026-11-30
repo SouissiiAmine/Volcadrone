@@ -12,9 +12,9 @@ export const site = {
   region: "Auvergne-Rhône-Alpes",
   hours: "Lun–Ven 9h–18h · Sam 9h–12h",
   calendly: "https://calendly.com/volcadrone/30min",
-  // Showreel vertical (9:16) : déposez la vidéo dans public/media/ et
-  // renseignez son chemin, ex. "/media/reel.mp4". Vide = ancien showreel 16:9.
-  reel: "",
+  // Mesure d'audience : renseignez les identifiants pour activer Meta Pixel et
+  // Google Analytics 4 (bannière de consentement affichée automatiquement).
+  analytics: { metaPixel: "", ga4: "" }, // ex. "1234567890123456", "G-XXXXXXXXXX"
   socials: [
     { name: "Instagram", url: "https://www.instagram.com/volcadrone.auvergne/" },
     { name: "YouTube", url: "https://www.youtube.com/@VolcadroneAuvergne" },
@@ -37,17 +37,34 @@ export const site = {
 export type ContactState = {
   status: "idle" | "ok" | "error";
   message: string;
-  errors?: Partial<Record<"name" | "email" | "subject" | "message" | "consent", string>>;
+  errors?: Partial<Record<"name" | "phone" | "company" | "consent", string>>;
   values?: Record<string, string>;
 };
 
 export const nav = [
   { href: "/#services", label: "Services" },
-  { href: "/#showreel", label: "Showreel" },
-  { href: "/#secteurs", label: "Secteurs" },
-  { href: "/#zone", label: "Zone" },
+  { href: "/#showreel", label: "Vidéos" },
   { href: "/#tarifs", label: "Tarifs" },
+  { href: "/#methode", label: "Méthode" },
+  { href: "/#zone", label: "Zone" },
   { href: "/#faq", label: "FAQ" },
+];
+
+// Chiffres de réassurance du haut de page. À remplacer par la note Google
+// (ex. « ★ 4,9 · 12 avis ») dès qu'il y a des avis.
+export const proof = [
+  { value: "100+", label: "Tournages" },
+  { value: "10 ans", label: "De vol" },
+  { value: "DGAC", label: "Pilote déclaré" },
+  { value: "RC Pro", label: "Assuré" },
+];
+
+// Vidéos clients 9:16 (carrousel de la section « Format vertical »).
+// MP4 H.264, 720 × 1280, 10 à 15 s, 3 à 4 Mo, dans public/media/reels/.
+// Vide = le téléphone affiche le showreel actuel. La première vidéo est
+// la seule chargée à l'arrivée : mettez la vidéo construction en premier.
+export const reels: { src: string; poster: string; sector: string; place: string; result?: string }[] = [
+  // { src: "/media/reels/chantier.mp4", poster: "/media/reels/chantier.webp", sector: "BTP · Suivi de chantier", place: "Aubière" },
 ];
 
 export const services = [
@@ -68,8 +85,8 @@ export const services = [
   },
   {
     title: "En supplément",
-    target: "Inspection, événementiel, photo aérienne",
-    text: "Inspection de toitures et de bâtiments, captation d'événements, photos aériennes HD : sur demande, en complément de vos vidéos.",
+    target: "Vidéo en plus, autres formats, express",
+    text: "Vidéo supplémentaire sur le même tournage, versions 16:9 ou carrées pour YouTube et LinkedIn, livraison express en 24 h.",
   },
 ];
 
@@ -89,38 +106,21 @@ export const steps = [
   { title: "Script", text: "Échange gratuit sur vos objectifs, puis script et scénario pensés pour votre audience et la plateforme visée." },
   { title: "Tournage", text: "Drone FPV intérieur et extérieur, caméra au sol pour combiner les deux points de vue. Autorisations de vol gérées." },
   { title: "Montage", text: "Montage dynamique sur DaVinci Resolve : rythme, étalonnage, voix off, sous-titres et musique." },
-  { title: "Publication", text: "Vidéos 9:16 prêtes à poster, livrées sous 24 h à 72 h, avec la stratégie pour faire décoller vos comptes." },
+  { title: "Livraison", text: "Vos vidéos arrivent prêtes à poster, avec le calendrier de publication (Pack et Abonnement)." },
 ];
 
 export const faq = [
-  { q: "Quels formats livrez-vous ?", a: "Des vidéos verticales 9:16 prêtes à poster sur Instagram, TikTok, YouTube Shorts et Facebook, et sur demande en 16:9 ou 1:1." },
+  { q: "Quels formats livrez-vous ?", a: "Des vidéos verticales 9:16 prêtes à poster sur Instagram, TikTok, YouTube Shorts et Facebook. En option, une version 16:9 ou 1:1 pour YouTube et LinkedIn (+120 €)." },
   { q: "Faites-vous la voix off et les sous-titres ?", a: "Oui. Nous écrivons le script, enregistrons la voix off et ajoutons les sous-titres : vous n'avez rien à préparer." },
-  { q: "Gérez-vous aussi la stratégie sur les réseaux ?", a: "Oui. Nous vous conseillons sur les formats, le rythme de publication et les idées de contenus pour faire décoller vos comptes." },
+  { q: "Gérez-vous aussi la stratégie sur les réseaux ?", a: "Oui. Le Pack et l'Abonnement incluent un calendrier de publication. Pour aller plus loin (stratégie, Meta Ads), la formule Sur mesure se construit sur devis." },
   { q: "Pouvez-vous filmer en intérieur ?", a: "Oui. Nos drones FPV compacts, assemblés par nos soins, passent les portes et traversent les pièces en toute sécurité : idéal pour l'immobilier et les commerces." },
-  { q: "Quels sont vos délais de livraison ?", a: "Entre 24 h et 72 h selon la complexité du projet et la formule choisie." },
-  { q: "Intervenez-vous en dehors de Clermont-Ferrand ?", a: "Oui : dans toute la région Auvergne-Rhône-Alpes, et partout en France sur demande." },
+  { q: "Quels sont vos délais de livraison ?", a: "Sous 72 h après le tournage pour un Reel, sous 7 jours pour un Pack. Besoin plus vite ? Livraison express en 24 h, en option (+30 %)." },
+  { q: "Intervenez-vous en dehors de Clermont-Ferrand ?", a: "Oui. Le déplacement est gratuit dans un rayon de 40 km autour de Clermont-Ferrand. De 40 à 80 km : +40 €. De 80 à 120 km : +80 €. Au-delà, partout en France, sur devis." },
   { q: "Qui gère les autorisations de vol ?", a: "Nous prenons en charge toutes les démarches administratives nécessaires avant le tournage." },
   { q: "Proposez-vous des formules sur mesure ?", a: "Oui. Chaque devis est adapté à votre besoin : durée, lieux, formats de livraison et droits d'utilisation." },
 ];
 
-export const projectTypes = [
-  ["social", "Vidéo réseaux sociaux (9:16)"],
-  ["corporate", "Vidéo d'entreprise / commerce"],
-  ["wedding", "Mariage / Événement"],
-  ["real-estate", "Visite immobilière FPV"],
-  ["inspection", "Inspection / Diagnostic"],
-  ["commercial", "Publicité / Réseaux sociaux"],
-  ["other", "Autre"],
-] as const;
 
-// Garanties affichées en bandeau. Les références (n° d'exploitant, police
-// d'assurance…) s'affichent dès qu'elles sont renseignées.
-export const credentials = [
-  { title: "Exploitant déclaré", sub: "Enregistrement DGAC (AlphaTango)", ref: "" },
-  { title: "Télépilote certifié", sub: "Formation et examen DGAC", ref: "" },
-  { title: "Assurance RC Pro", sub: "Vols et prises de vues couverts", ref: "" },
-  { title: "Autorisations gérées", sub: "Préfecture, zones réglementées", ref: "" },
-];
 
 // Matériel : drones assemblés par Volcadrone. Pour afficher une vraie photo à
 // la place du dessin, déposez-la dans public/media/ et renseignez "photo".
@@ -132,37 +132,24 @@ export const fleet = [
   { kind: "ground", name: "Caméra au sol", role: "Le second point de vue", photo: "",
     specs: [["Rôle", "Plans au sol combinés à l'aérien"], ["Stabilisation", "Nacelle motorisée"], ["Pour", "Portraits, produits, détails"]] },
   { kind: "post", name: "Montage DaVinci", role: "Prêt à poster", photo: "",
-    specs: [["Formats", "9:16, et 16:9 ou 1:1 sur demande"], ["Finition", "Voix off, sous-titres, étalonnage"], ["Délai", "24 h à 72 h"]] },
+    specs: [["Formats", "9:16, et 16:9 ou 1:1 sur demande"], ["Finition", "Voix off, sous-titres, étalonnage"], ["Délai", "72 h (Reel), 7 jours (Pack)"]] },
 ] as const;
 
-// ⚠ Tarifs indicatifs à valider avec Volcadrone avant la mise en ligne :
-// ils alimentent à la fois les formules et l'estimateur.
+// Grille tarifaire : alimente les billets de la section Tarifs et le simulateur.
 export const pricing = {
   tax: "HT",
-  packs: [
-    { code: "PHO", name: "Essentiel", kind: "Photo aérienne", from: 290, featured: false,
-      items: ["15 photos HD retouchées", "1 lieu, jusqu'à 1 h sur site", "Livraison sous 72 h"] },
-    { code: "VID", name: "Signature", kind: "Film drone", from: 590, featured: true,
-      items: ["Film monté de 60 à 90 s", "Étalonnage et musique libre de droits", "Formats 16:9 et 9:16", "10 photos HD"] },
-    { code: "FPV", name: "Immersion", kind: "FPV + drone stabilisé", from: 890, featured: false,
-      items: ["Plans-séquences FPV", "Plans stabilisés complémentaires", "Montage dynamique de 60 s", "Déclinaisons réseaux sociaux"] },
-  ],
   types: [
-    { id: "photo", label: "Photo", base: 290 },
-    { id: "video", label: "Film", base: 590 },
-    { id: "fpv", label: "FPV", base: 890 },
-    { id: "inspection", label: "Inspection", base: 350 },
-  ],
-  durations: [
-    { id: "short", label: "≤ 1 h", mult: 1 },
-    { id: "half", label: "½ journée", mult: 1.6 },
-    { id: "day", label: "Journée", mult: 2.6 },
+    { id: "reel", label: "Reel FPV", price: 690, unit: "" },
+    { id: "pack", label: "Pack tournage", price: 1490, unit: "" },
+    { id: "abo", label: "Abonnement", price: 990, unit: "/mois" },
+    { id: "custom", label: "Sur mesure", price: 0, unit: "" },
   ],
   options: [
-    { id: "social", label: "Déclinaisons réseaux", price: 120 },
-    { id: "photos", label: "+20 photos HD", price: 150 },
-    { id: "ground", label: "Images au sol", price: 180 },
-    { id: "express", label: "Livraison 24 h", price: 90 },
+    { id: "format", label: "Version 16:9 ou 1:1", price: 120, pct: 0 },
+    { id: "extra", label: "Vidéo supplémentaire (même tournage)", price: 290, pct: 0 },
+    { id: "express", label: "Livraison express 24 h", price: 0, pct: 30 }, // +30 % du total
   ],
-  travel: { freeKm: 30, perKm: 0.6 }, // déplacement facturé au-delà de freeKm (aller-retour)
 };
+
+// Formules proposées dans le formulaire de contact
+export const formulas = ["Reel FPV", "Pack tournage", "Abonnement", "Sur mesure"];

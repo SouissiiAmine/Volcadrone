@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
+import Analytics, { CookieLink } from "../components/Analytics";
 import { Logo, LogoSymbol } from "../components/Logo";
+import MobileBar from "../components/MobileBar";
+import Rdv, { RdvDialog } from "../components/Rdv";
 import Drone from "../components/Drone";
 import ThemeToggle from "../components/ThemeToggle";
 import { nav, site } from "../lib/site";
@@ -47,7 +50,6 @@ const icons = {
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const tel = site.phone ? `tel:${site.phone}` : null;
   return (
     <html lang="fr" className={`${archivo.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -70,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </nav>
             <div className="flex items-center gap-2">
               <ThemeToggle />
-              <Link href="/#contact" className="btn btn-solid hidden min-h-11 sm:inline-flex">Devis gratuit</Link>
+              <Rdv className="btn btn-solid hidden min-h-11 sm:inline-flex">Prendre RDV</Rdv>
             </div>
           </div>
         </header>
@@ -87,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="display text-4xl sm:text-5xl">On se voit <span className="serif text-accent">là-haut.</span></p>
               <nav aria-label="Pied de page">
                 <ul className="mono flex flex-wrap gap-x-5 text-mute">
-                  {[...nav, { href: "/#contact", label: "Contact" }, { href: "/mentions-legales", label: "Mentions légales" }].map((n) => (
+                  {[...nav, { href: "/#contact", label: "Contact" }, { href: "/#coulisses", label: "Coulisses" }, { href: "/mentions-legales", label: "Mentions légales" }].map((n) => (
                     <li key={n.href}><Link href={n.href} className="inline-flex min-h-11 items-center hover:text-fg">{n.label}</Link></li>
                   ))}
                 </ul>
@@ -111,17 +113,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </div>
           <div className="wrap mono flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-line py-4 text-[11px] text-mute">
-            <span>© {new Date().getFullYear()} {site.name}</span>
+            <span>© {new Date().getFullYear()} {site.name} <CookieLink className="ml-4 underline underline-offset-2 hover:text-fg" /></span>
             <span>Relief : Terrain Tiles (Mapzen) · SRTM · EU-DEM © Copernicus</span>
           </div>
         </footer>
 
-        <nav aria-label="Actions rapides" className="fixed inset-x-0 bottom-0 z-50 grid auto-cols-fr grid-flow-col border-t border-line bg-bg md:hidden">
-          {tel && <a href={tel} className="mono flex min-h-14 items-center justify-center border-r border-line">Appeler</a>}
-          {tel && <a href={`https://wa.me/${site.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="mono flex min-h-14 items-center justify-center border-r border-line">WhatsApp</a>}
-          {!tel && <a href={site.calendly} target="_blank" rel="noopener noreferrer" className="mono flex min-h-14 items-center justify-center border-r border-line">Prendre RDV</a>}
-          <Link href="/#contact" className="mono flex min-h-14 items-center justify-center bg-brand pb-[env(safe-area-inset-bottom)] text-ink">Devis gratuit →</Link>
-        </nav>
+        <MobileBar />
+        <RdvDialog />
+        <Analytics />
       </body>
     </html>
   );

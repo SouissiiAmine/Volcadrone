@@ -1,8 +1,8 @@
 "use client";
 
 import Image, { type StaticImageData } from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { region } from "../lib/geo";
+import { useEffect, useRef, useState } from "react";
+import { travel } from "../lib/geo";
 import { pricing } from "../lib/site";
 
 /* ---------- Avant / après : glisser pour comparer ---------- */
@@ -62,149 +62,227 @@ export function Compare({ src, alt }: { src: StaticImageData; alt: string }) {
   );
 }
 
-/* ---------- Carte de couverture ---------- */
+/* ---------- Carte des zones de déplacement ---------- */
+const R = 135; // demi-côté du cadre, en km
+const at = (v: number) => ((v + R) / (2 * R)) * 100;
+const fee = (zone: number) => travel.zones[zone - 1].label;
+const tip = (t: (typeof travel.towns)[number]) => `${t.name} · ${t.km} km · ${fee(t.zone)}`;
+// Sur téléphone, seules ces villes gardent leur nom (les autres : au toucher)
+const onPhone = new Set(["Vichy", "Montluçon", "Moulins", "Roanne", "Ambert", "Ussel", "Aurillac", "Saint-Flour", "Le Puy-en-Velay", "Saint-Étienne", "Brioude", "Feurs"]);
+
 export function Coverage() {
-  const [sel, setSel] = useState(4);
-  const c = region.cities[sel];
-  const rings = [25, 50, 100];
-  const pct = (km: number) => (km / region.kmPerPct) * 2;
+  const [act, setAct] = useState<number | null>(null);
+  const t = act === null ? null : travel.towns[act];
+  const x = t ? at(t.x) : 0;
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-center">
-      <div className="relative mx-auto w-full max-w-[40rem] [perspective:1400px]">
-        <div className="map3d relative" style={{ aspectRatio: region.ratio }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/media/auvergne.webp" alt="" loading="lazy" decoding="async" className="relief absolute inset-0 size-full" />
-          <div className="absolute inset-0 border border-line2" />
-          {rings.map((r) => (
-            <div key={r} className="ring absolute" style={{ left: `${region.home.x}%`, top: `${region.home.y}%`, width: `${pct(r)}%`, aspectRatio: 1 }}>
-              <span className="mono absolute -top-2 left-1/2 -translate-x-1/2 bg-bg px-1 text-[10px] text-mute">{r} km</span>
-            </div>
-          ))}
-          <div className="ring ring-pulse absolute border-brand" style={{ left: `${region.home.x}%`, top: `${region.home.y}%`, aspectRatio: 1 }} />
-          <svg className="pointer-events-none absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line x1={region.home.x} y1={region.home.y} x2={c.x} y2={c.y} stroke="#5ceb0f" strokeWidth="2" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {region.peaks.map((p) => (
-            <span key={p.name} className="pin mono absolute whitespace-nowrap text-[10px] text-mute" style={{ left: `${p.x}%`, top: `${p.y}%` }}>▲ {p.alt}</span>
-          ))}
-          {region.cities.map((ct, i) => (
-            <button key={ct.name} type="button" onClick={() => setSel(i)} aria-label={`${ct.name}, ${ct.km} km`}
-              className="pin absolute grid size-8 place-items-center" style={{ left: `${ct.x}%`, top: `${ct.y}%` }}>
-              <span className={`block size-2.5 rotate-45 ${i === 0 ? "bg-brand" : i === sel ? "bg-brand outline outline-2 outline-offset-2 outline-brand" : "bg-fg"}`} />
-            </button>
-          ))}
-        </div>
+    <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+      <div className="zmap relative mx-auto aspect-square w-full max-w-[44rem] select-none" onClick={(e) => { if (e.target === e.currentTarget) setAct(null); }}>
+        <svg viewBox={`${-R} ${-R} ${2 * R} ${2 * R}`} className="absolute inset-0 size-full" aria-hidden="true" onClick={() => setAct(null)}>
+          <defs><clipPath id="zclip"><rect x={-R} y={-R} width={2 * R} height={2 * R} /></clipPath></defs>
+          <g clipPath="url(#zclip)">
+            <image href="/media/auvergne.webp" x={travel.relief.x} y={travel.relief.y} width={travel.relief.w} height={travel.relief.h} preserveAspectRatio="none" className="relief" />
+            <circle r="120" className="z3" />
+            <circle r="80" className="z2" />
+            <circle r="40" className="z1" />
+            <path d="M-84 -106L-29 -29" className="lead" />
+          </g>
+          <rect x={-R} y={-R} width={2 * R} height={2 * R} fill="none" className="frame-line" />
+        </svg>
+        <span className="ztag left-[3%] top-[3%] border-brand bg-brand text-ink">
+          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6.5" /></svg>
+          Déplacement gratuit · 40 km
+        </span>
+        <span className="ztag -translate-x-1/2 -translate-y-1/2" style={{ left: `${at(80 * Math.cos(-1))}%`, top: `${at(80 * Math.sin(-1))}%` }}>+40 €</span>
+        <span className="ztag -translate-x-1/2 -translate-y-1/2" style={{ left: `${at(120 * Math.cos(-1))}%`, top: `${at(120 * Math.sin(-1))}%` }}>+80 €</span>
+        <span className="ztag bottom-[2%] right-[2%] border-dashed">France entière · sur devis</span>
+
+        {travel.towns.map((tw, i) => (
+          <button key={tw.name} type="button" aria-label={`${tw.name}, ${tw.km} km, déplacement ${fee(tw.zone).toLowerCase()}`}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setAct(i)} onFocus={() => setAct(i)} onClick={() => setAct(i)}
+            className={`town z${tw.zone}${i === 0 ? " home" : ""}${act === i ? " on" : ""}${tw.x > 70 ? " l" : ""}`} style={{ left: `${at(tw.x)}%`, top: `${at(tw.y)}%` }}>
+            <i />
+            {tw.named && i > 0 && <span className={onPhone.has(tw.name) ? undefined : "hidden sm:block"}>{"label" in tw ? tw.label : tw.name}</span>}
+          </button>
+        ))}
+        {t && (
+          <p role="status" className="mono pointer-events-none absolute z-20 whitespace-nowrap bg-ink px-2.5 py-1.5 text-[#ece8de] shadow-xl"
+            style={{ left: `${x}%`, top: `${at(t.y)}%`, transform: `translate(${x < 28 ? "-8%" : x > 72 ? "-92%" : "-50%"}, calc(-100% - 12px))` }}>
+            {tip(t)}
+          </p>
+        )}
       </div>
+
       <div>
-        <p className="mono text-mute">Destination</p>
-        <p className="display mt-2 text-6xl sm:text-7xl">{c.name}</p>
-        <p className="mt-4 flex items-baseline gap-3">
-          <span className="display text-[7rem] leading-none text-accent sm:text-[9rem]">{c.km}</span>
-          <span className="serif text-3xl">km à vol d&apos;oiseau</span>
-        </p>
-        <ul className="mt-8 flex flex-wrap gap-2">
-          {region.cities.slice(1).map((ct, i) => (
-            <li key={ct.name}>
-              <button type="button" onClick={() => setSel(i + 1)} aria-pressed={sel === i + 1}
-                className={`mono min-h-11 border px-3 transition-colors ${sel === i + 1 ? "border-brand bg-brand text-ink" : "border-line2 hover:border-fg"}`}>
-                {ct.name}
-              </button>
+        <p className="mono text-mute">Légende</p>
+        <ul className="mt-4 border-b border-line2">
+          {travel.zones.map((z) => (
+            <li key={z.id} className="flex items-center gap-4 border-t border-line2 py-3">
+              <i className={`zsw z${z.id}`} />
+              <span className="grow text-lg">{z.range}</span>
+              <span className="mono text-accent">{z.label}</span>
             </li>
           ))}
+          <li className="flex items-center gap-4 border-t border-line2 py-3">
+            <i className="zsw zx" />
+            <span className="grow text-lg">{travel.beyond}</span>
+            <span className="mono text-accent">Devis</span>
+          </li>
         </ul>
+        <div className="mt-8 min-h-40">
+          {t ? (
+            <>
+              <p className="display text-5xl sm:text-6xl">{t.name}</p>
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-4">
+                <span className="display text-7xl leading-none text-accent sm:text-8xl">{t.km}</span>
+                <span className="serif text-2xl">km à vol d&apos;oiseau</span>
+              </p>
+              <p className="mono mt-3">Zone {t.zone} · déplacement {fee(t.zone).toLowerCase()}</p>
+            </>
+          ) : (
+            <p className="text-lg leading-relaxed text-mute">
+              <span className="hover-only">Survolez</span><span className="touch-only">Touchez</span> une ville pour voir sa distance et le tarif de déplacement.
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-/* ---------- Estimateur ---------- */
-const fmt = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n / 10) * 10);
+/* ---------- Simulateur de prix ---------- */
+const eur = (n: number) => new Intl.NumberFormat("fr-FR").format(Math.round(n));
+export const ESTIMATE_EVENT = "estimate";
+export type Estimate = { formule: string; city: string; price: string; msg: string };
 
 export function Estimator() {
-  const [type, setType] = useState(pricing.types[1].id);
-  const [dur, setDur] = useState(pricing.durations[0].id);
+  const [type, setType] = useState(pricing.types[0].id);
+  const [town, setTown] = useState(0); // -1 = au-delà de 120 km
   const [opts, setOpts] = useState<string[]>([]);
-  const [city, setCity] = useState(0);
-  const total = useMemo(() => {
-    const t = pricing.types.find((x) => x.id === type)!;
-    const d = pricing.durations.find((x) => x.id === dur)!;
-    const km = region.cities[city].km;
-    const travel = Math.max(km - pricing.travel.freeKm, 0) * 2 * pricing.travel.perKm;
-    return t.base * d.mult + opts.reduce((s, o) => s + pricing.options.find((x) => x.id === o)!.price, 0) + travel;
-  }, [type, dur, opts, city]);
-  const [shown, setShown] = useState(total);
+  const T = pricing.types.find((x) => x.id === type)!;
+  const custom = type === "custom";
+  const tw = town >= 0 ? travel.towns[town] : null;
+  const zone = tw ? travel.zones[tw.zone - 1] : null;
 
+  const lines: { label: string; value: string; n: number }[] = [];
+  let sub = T.price;
+  if (zone) { lines.push({ label: `Déplacement zone ${zone.id}`, value: zone.fee ? `${zone.fee} €` : "offert", n: zone.fee }); sub += zone.fee; }
+  else lines.push({ label: "Déplacement au-delà de 120 km", value: "sur devis", n: 0 });
+  for (const o of pricing.options) if (opts.includes(o.id) && o.price) { lines.push({ label: o.label, value: `${o.price} €`, n: o.price }); sub += o.price; }
+  const express = pricing.options.find((o) => o.pct && opts.includes(o.id));
+  const extra = express ? Math.round((sub * express.pct) / 100) : 0;
+  if (express) lines.push({ label: `${express.label} (+${express.pct} %)`, value: `${eur(extra)} €`, n: extra });
+  const total = sub + extra;
+  const unit = `${pricing.tax}${T.unit}`;
+
+  const [shown, setShown] = useState(total);
   useEffect(() => {
     let raf = 0;
-    const tick = () => {
-      setShown((s) => {
-        const n = s + (total - s) * 0.18;
-        if (Math.abs(total - n) > 1) raf = requestAnimationFrame(tick);
-        return Math.abs(total - n) > 1 ? n : total;
-      });
-    };
+    const tick = () => setShown((s) => {
+      const n = s + (total - s) * 0.2;
+      const done = Math.abs(total - n) < 1;
+      if (!done) raf = requestAnimationFrame(tick);
+      return done ? total : n;
+    });
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [total]);
 
   const send = () => {
-    const t = pricing.types.find((x) => x.id === type)!.label;
-    const d = pricing.durations.find((x) => x.id === dur)!.label;
-    const o = opts.map((id) => pricing.options.find((x) => x.id === id)!.label).join(", ") || "aucune";
-    const msg = `Estimation en ligne : ${t}, ${d}, lieu : ${region.cities[city].name}. Options : ${o}. Fourchette : ${fmt(total * 0.9)} – ${fmt(total * 1.15)} € ${pricing.tax}.\n\n`;
-    window.dispatchEvent(new CustomEvent("estimate", { detail: { msg, subject: type === "inspection" ? "inspection" : "commercial" } }));
+    const city = tw ? tw.name : "Au-delà de 120 km";
+    const price = custom ? "sur devis" : `${eur(total)} € ${unit}${zone ? "" : " + déplacement sur devis"}`;
+    const o = pricing.options.filter((x) => opts.includes(x.id)).map((x) => x.label).join(", ");
+    const detail: Estimate = {
+      formule: custom ? `Sur mesure · ${city}` : `${T.label} · ${city} · ${eur(total)} € ${unit}`,
+      city, price,
+      msg: custom || !o ? "" : `Options : ${o}.`,
+    };
+    dispatchEvent(new CustomEvent(ESTIMATE_EVENT, { detail }));
     document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const Seg = <T extends { id: string; label: string }>({ name, items, value, set }: { name: string; items: readonly T[]; value: string; set: (v: string) => void }) => (
-    <fieldset>
-      <legend className="mono mb-3 text-mute">{name}</legend>
-      <div className="flex flex-wrap gap-2">
-        {items.map((it) => (
-          <button key={it.id} type="button" aria-pressed={value === it.id} onClick={() => set(it.id)}
-            className={`min-h-12 border px-4 text-lg transition-colors ${value === it.id ? "border-fg bg-fg text-bg" : "border-line2 hover:border-fg"}`}>{it.label}</button>
-        ))}
-      </div>
-    </fieldset>
-  );
-
+  const Arrow = <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
   return (
     <div className="grid border border-line2 lg:grid-cols-[1.4fr_1fr]">
-      <div className="grid gap-8 p-6 sm:p-10">
-        {Seg({ name: "01 · Prestation", items: pricing.types, value: type, set: setType })}
-        {Seg({ name: "02 · Durée sur site", items: pricing.durations, value: dur, set: setDur })}
-        <div>
-          <label htmlFor="est-city" className="mono mb-3 block text-mute">03 · Lieu du tournage</label>
-          <select id="est-city" value={city} onChange={(e) => setCity(+e.target.value)} className="field">
-            {region.cities.map((c, i) => <option key={c.name} value={i}>{c.name} ({c.km} km)</option>)}
-          </select>
-        </div>
+      <div className="grid content-start gap-9 p-6 sm:p-10">
         <fieldset>
-          <legend className="mono mb-3 text-mute">04 · Options</legend>
+          <legend className="mono mb-3 text-mute">Prestation</legend>
           <div className="flex flex-wrap gap-2">
+            {pricing.types.map((it) => (
+              <button key={it.id} type="button" aria-pressed={type === it.id} onClick={() => setType(it.id)}
+                className={`min-h-12 border px-4 transition-colors ${type === it.id ? "border-brand bg-brand text-ink" : "border-line2 hover:border-fg"}`}>
+                {it.label} · {it.price ? `${eur(it.price)} €${it.unit}` : "sur devis"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor="est-city" className="mono mb-3 block text-mute">Lieu</label>
+          <div className="flex items-end gap-4">
+            <select id="est-city" value={town} onChange={(e) => setTown(+e.target.value)} className="field grow">
+              {travel.zones.map((z) => (
+                <optgroup key={z.id} label={`Zone ${z.id} · ${z.range} · ${z.label}`}>
+                  {travel.towns.map((c, i) => c.zone === z.id && <option key={c.name} value={i}>{c.name} — {c.km} km</option>)}
+                </optgroup>
+              ))}
+              <option value={-1}>Au-delà de 120 km ({travel.beyond})</option>
+            </select>
+            <span className="mono shrink-0 pb-3 text-accent">{zone ? `Zone ${zone.id} · ${zone.label}` : "Sur devis"}</span>
+          </div>
+          <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[...travel.zones.map((z) => ({ k: z.id, t: `Zone ${z.id} · ${z.range}`, v: z.label })), { k: 0, t: "Au-delà", v: "Sur devis" }].map((z) => {
+              const on = zone ? zone.id === z.k : z.k === 0;
+              return (
+                <li key={z.k} className={`border p-3 transition-colors ${on ? "border-accent text-accent" : "border-line2 text-mute"}`}>
+                  <p className="mono">{z.t}</p><p className={on ? "" : "text-fg"}>{z.v}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <fieldset disabled={custom} className="disabled:opacity-40">
+          <legend className="mono mb-1 text-mute">Options</legend>
+          <ul>
             {pricing.options.map((o) => {
               const on = opts.includes(o.id);
               return (
-                <button key={o.id} type="button" aria-pressed={on} onClick={() => setOpts(on ? opts.filter((x) => x !== o.id) : [...opts, o.id])}
-                  className={`min-h-12 border px-4 transition-colors ${on ? "border-brand bg-brand text-ink" : "border-line2 hover:border-fg"}`}>
-                  {on ? "✓ " : "+ "}{o.label} <span className="mono opacity-70">{o.price} €</span>
-                </button>
+                <li key={o.id} className="border-b border-dotted border-line2">
+                  <button type="button" role="checkbox" aria-checked={on} onClick={() => setOpts(on ? opts.filter((x) => x !== o.id) : [...opts, o.id])}
+                    className="flex min-h-12 w-full items-center gap-3 text-left">
+                    <i className={`size-3.5 shrink-0 border ${on ? "border-brand bg-brand" : "border-line2"}`} />
+                    <span className="grow">{o.label}</span>
+                    <span className="mono shrink-0 whitespace-nowrap text-mute">{o.pct ? `+${o.pct} %` : `+${o.price} €`}</span>
+                  </button>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </fieldset>
       </div>
+
       <div className="flex flex-col justify-between gap-8 bg-ink p-6 text-[#ece8de] sm:p-10">
-        <div>
-          <p className="mono text-[#9c9588]">Estimation indicative</p>
-          <p className="display mt-4 text-[clamp(4rem,9vw,7.5rem)] tabular-nums text-brand" aria-live="polite">
-            {fmt(shown * 0.9)}<span className="serif text-[0.45em] text-[#ece8de]"> à </span>{fmt(shown * 1.15)}<span className="text-[0.5em]"> €</span>
-          </p>
-          <p className="mono mt-3 text-[#9c9588]">{pricing.tax} · déplacement inclus · devis définitif après échange</p>
-        </div>
+        {custom ? (
+          <div>
+            <p className="mono text-[#9c9588]">Estimation</p>
+            <p className="display mt-4 text-[clamp(3.5rem,7vw,5.5rem)] text-brand">Sur devis</p>
+            <p className="mt-4 leading-relaxed text-[#9c9588]">On fixe l&apos;objectif ensemble, je construis le plan de vol.</p>
+          </div>
+        ) : (
+          <div>
+            <p className="mono text-[#9c9588]">Estimation</p>
+            <p className="display mt-4 text-[clamp(3.5rem,7vw,5.5rem)] tabular-nums text-brand" aria-live="polite">
+              {eur(shown)} €<span className="text-[0.5em]"> {unit}</span>
+            </p>
+            <ul className="mt-6 grid gap-1.5 text-sm text-[#cfc9bd]">
+              <li className="flex justify-between gap-4"><span>{T.label}</span><span className="tabular-nums">{eur(T.price)} €{T.unit}</span></li>
+              {lines.map((l) => <li key={l.label} className="flex justify-between gap-4"><span>+ {l.label}</span><span className="shrink-0 tabular-nums">{l.value}</span></li>)}
+            </ul>
+            <p className="mt-6 text-sm leading-relaxed text-[#9c9588]">Estimation indicative HT, déplacement selon zone. Devis définitif après un appel de 30 min.</p>
+          </div>
+        )}
         <button type="button" onClick={send} className="btn btn-solid w-full">
-          Envoyer cette estimation
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          {custom ? "On en parle maintenant" : "Envoyer mon estimation"}{Arrow}
         </button>
       </div>
     </div>
