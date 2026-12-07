@@ -222,7 +222,7 @@ export function Estimator() {
             <select id="est-city" value={town} onChange={(e) => setTown(+e.target.value)} className="field grow">
               {travel.zones.map((z) => (
                 <optgroup key={z.id} label={`Zone ${z.id} · ${z.range} · ${z.label}`}>
-                  {travel.towns.map((c, i) => c.zone === z.id && <option key={c.name} value={i}>{c.name} — {c.km} km</option>)}
+                  {travel.towns.map((c, i) => c.zone === z.id && <option key={c.name} value={i}>{c.name} ({c.km} km)</option>)}
                 </optgroup>
               ))}
               <option value={-1}>Au-delà de 120 km ({travel.beyond})</option>

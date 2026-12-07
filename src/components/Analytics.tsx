@@ -3,11 +3,24 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { site } from "../lib/site";
-import { CONSENT_EVENT, track } from "../lib/track";
+import { CONSENT_EVENT, flush, track } from "../lib/track";
 
 const { metaPixel, ga4 } = site.analytics;
 const enabled = !!(metaPixel || ga4);
 const KEY = "consent";
+// Durée de validité du choix (recommandations CNIL) : 13 mois si accepté,
+// 6 mois si refusé, puis la question est reposée.
+const MONTH = 30 * 24 * 3600 * 1000;
+const TTL = { granted: 13 * MONTH, denied: 6 * MONTH };
+type Choice = keyof typeof TTL;
+
+function readChoice(): Choice | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(KEY) ?? "null") as { v: Choice; t: number } | null;
+    if (c && c.v in TTL && Date.now() - c.t < TTL[c.v]) return c.v;
+  } catch {}
+  return null;
+}
 
 type W = Window & { fbq?: unknown; _fbq?: unknown; dataLayer?: unknown[]; gtag?: (...a: unknown[]) => void };
 
@@ -16,6 +29,8 @@ function load() {
   if (ga4 && !w.gtag) {
     w.dataLayer = w.dataLayer || [];
     w.gtag = function gtag() { (w.dataLayer as unknown[]).push(arguments); }; // eslint-disable-line prefer-rest-params
+    // Consent Mode v2 : le script n'est chargé qu'après acceptation
+    w.gtag("consent", "default", { analytics_storage: "granted", ad_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" });
     w.gtag("js", new Date());
     w.gtag("config", ga4);
     const s = document.createElement("script");
@@ -36,6 +51,7 @@ function load() {
     q("init", metaPixel);
     q("track", "PageView");
   }
+  flush();
 }
 
 // Mesure : bannière de consentement (CNIL), Meta Pixel, GA4 et conversions.
@@ -45,20 +61,21 @@ export default function Analytics() {
 
   useEffect(() => {
     if (!enabled) return;
-    let v: string | null = null;
-    try { v = localStorage.getItem(KEY); } catch {}
+    const v = readChoice();
     let raf = 0;
     if (v === "granted") load();
-    else if (v !== "denied") raf = requestAnimationFrame(() => setAsk(true));
+    else if (!v) raf = requestAnimationFrame(() => setAsk(true));
     const reopen = () => setAsk(true);
     addEventListener(CONSENT_EVENT, reopen);
     return () => { cancelAnimationFrame(raf); removeEventListener(CONSENT_EVENT, reopen); };
   }, []);
 
-  // ViewContent : section tarifs vue / Schedule : rendez-vous Calendly pris
+  // ViewContent : haut de la section tarifs arrivé à mi-écran (la section
+  // dépasse 5 écrans sur téléphone : pas de seuil en pourcentage)
+  // Schedule : rendez-vous Calendly pris
   useEffect(() => {
     const t = document.getElementById("tarifs");
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("ViewContent", { content_name: "Tarifs" }); io.disconnect(); } }, { threshold: 0.25 });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { track("ViewContent", { content_name: "Tarifs" }); io.disconnect(); } }, { rootMargin: "0px 0px -50% 0px" });
     if (t) io.observe(t);
     const onMsg = (e: MessageEvent) => {
       if (e.origin === "https://calendly.com" && (e.data as { event?: string })?.event === "calendly.event_scheduled") track("Schedule");
@@ -68,7 +85,7 @@ export default function Analytics() {
   }, []);
 
   const choose = (ok: boolean) => {
-    try { localStorage.setItem(KEY, ok ? "granted" : "denied"); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ v: ok ? "granted" : "denied", t: Date.now() })); } catch {}
     setAsk(false);
     if (ok) load();
     else if ((window as W).fbq || (window as W).gtag) location.reload();
@@ -85,7 +102,7 @@ export default function Analytics() {
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button type="button" onClick={() => choose(false)} className="btn min-h-11 justify-center">Refuser</button>
-        <button type="button" onClick={() => choose(true)} className="btn btn-solid min-h-11 justify-center">Accepter</button>
+        <button type="button" onClick={() => choose(true)} className="btn min-h-11 justify-center">Accepter</button>
       </div>
     </div>
   );

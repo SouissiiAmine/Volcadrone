@@ -11,7 +11,7 @@ const tc = (s: number) => {
 
 // Showreel vertical (9:16) vu à travers l'écran de contrôle du pilote.
 // Sans `src`, l'ancien showreel 16:9 s'affiche en entier au centre du cadre.
-export default function Showreel({ src, poster }: { src?: string; poster: StaticImageData }) {
+export default function Showreel({ src, poster, label }: { src?: string; poster: StaticImageData; label?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const paused = useRef(false);
@@ -53,7 +53,7 @@ export default function Showreel({ src, poster }: { src?: string; poster: Static
       <video ref={ref} muted loop playsInline preload="none"
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         className={`absolute inset-0 size-full ${fit}`}
-        aria-label="Showreel Volcadrone : vidéo verticale tournée en drone FPV et au sol">
+        aria-label={label ?? "Showreel Volcadrone : vidéo verticale tournée en drone FPV et au sol"}>
         {src ? <source src={src} type="video/mp4" /> : <>
           <source src="/media/showreel.webm" type="video/webm" />
           <source src="/media/showreel.mp4" type="video/mp4" />

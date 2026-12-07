@@ -42,7 +42,7 @@ export default function PhotoSlider() {
             <div className="relative aspect-[4/5] overflow-hidden bg-bg2">
               <Image src={p.src} alt={p.alt} fill placeholder="blur" sizes="(min-width: 1280px) 23vw, (min-width: 1024px) 30vw, (min-width: 640px) 44vw, 78vw" className="object-cover" />
             </div>
-            <p className="mono mt-2 flex justify-between gap-3 text-mute"><span><span className="text-accent">Fig. {pad(k + 1)}</span> — {p.tag}</span></p>
+            <p className="mono mt-2 flex justify-between gap-3 text-mute"><span><span className="text-accent">Fig. {pad(k + 1)}</span> · {p.tag}</span></p>
           </li>
         ))}
       </ul>

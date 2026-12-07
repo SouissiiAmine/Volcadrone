@@ -25,12 +25,12 @@ export default function Legal() {
       <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">Mentions légales</h1>
       {process.env.NODE_ENV !== "production" && missing.length > 0 && (
         <p className="mt-6 rounded-xl border border-[#e5484d] p-4 text-sm">
-          Visible en développement uniquement — champs à compléter dans <code>src/lib/site.ts</code> : {missing.join(", ")}.
+          Visible en développement uniquement. Champs à compléter dans <code>src/lib/site.ts</code> : {missing.join(", ")}.
         </p>
       )}
       <div className="mt-10">
         <Block title="Éditeur du site">
-          <p>{L.owner || site.name}{L.status && ` — ${L.status}`}</p>
+          <p>{L.owner || site.name}{L.status && `, ${L.status}`}</p>
           {L.siret && <p>SIRET : {L.siret}</p>}
           <p>{L.address || `${site.city}, France`}</p>
           {L.director && <p>Directeur de la publication : {L.director}</p>}
@@ -55,7 +55,12 @@ export default function Legal() {
           {site.analytics.metaPixel || site.analytics.ga4 ? (
             <>
               <p>Avec votre accord uniquement, ce site utilise des cookies de mesure d&apos;audience (Google Analytics 4) et de mesure publicitaire (Meta Pixel) pour savoir quelles pages et quelles publicités vous ont amené ici. Aucun de ces cookies n&apos;est déposé si vous refusez.</p>
-              <p>Votre choix est conservé dans votre navigateur et vous pouvez le modifier à tout moment avec le lien « Cookies » en bas de page. Les cookies de mesure ont une durée de vie maximale de 13 mois.</p>
+              <ul className="grid gap-2">
+                <li><strong>_ga, _ga_*</strong> (Google Analytics 4) : distinguer les visiteurs et leurs visites, 13 mois.</li>
+                <li><strong>_fbp</strong> (Meta) : relier une visite aux publicités Meta, 3 mois.</li>
+                <li><strong>_fbc</strong> (Meta) : mémoriser le clic sur une publicité Meta, 3 mois.</li>
+              </ul>
+              <p>Les données sont traitées par Google Ireland Ltd et Meta Platforms Ireland Ltd, avec de possibles transferts vers les États-Unis encadrés par le Data Privacy Framework. Votre choix est conservé dans votre navigateur (13 mois si vous acceptez, 6 mois si vous refusez) et vous pouvez le modifier à tout moment avec le lien « Cookies » en bas de page.</p>
             </>
           ) : (
             <p>Ce site n&apos;utilise aucun cookie de mesure d&apos;audience ou publicitaire.</p>

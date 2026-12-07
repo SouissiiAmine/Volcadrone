@@ -139,6 +139,10 @@ function Drawing({ kind }: { kind: (typeof fleet)[number]["kind"] }) {
   );
 }
 
+// Moins de 3 vidéos clients : la première dans le viseur ; sinon, carrousel
+const carousel = reels.length >= 3;
+const reel = reels[0];
+
 export default function Home() {
   return (
     <>
@@ -158,6 +162,7 @@ export default function Home() {
               </div>
             </div>
           ))}
+          <div className="hero-scrim" aria-hidden="true" />
           {/* Mobile : le drone du pied de page survole la carte, puis s'efface dès qu'on défile */}
           <div className="hero-drone absolute right-[5%] top-[12svh] z-10 w-28 sm:hidden">
             <Drone className="fade-in [--d:0.5s]" />
@@ -165,7 +170,7 @@ export default function Home() {
 
           <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pb-20 pt-20 sm:pb-8">
             <div className="mono flex justify-between gap-4 text-mute">
-              <span>Carte 01 — Chaîne des Puys<br />Équidistance 20 m</span>
+              <span>Carte 01 · Chaîne des Puys<br />Équidistance 20 m</span>
               <span data-tele className="fade-in hidden text-right sm:block" style={{ "--d": "0.3s" } as React.CSSProperties}>INCL 90° · CAP 351° · ÉCH 1:25 000</span>
             </div>
 
@@ -191,7 +196,7 @@ export default function Home() {
                   <Rdv className="btn btn-solid">On en parle maintenant <Arrow /></Rdv>
                   <Link href="/#tarifs" className="btn border-brand bg-bg text-accent">Voir les tarifs <Down /></Link>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-mute sm:mt-4">À partir de 690 € HT · Livré sous 72 h · 40 km gratuits autour de Clermont</p>
+                <p className="mt-3 text-sm font-medium leading-relaxed text-fg sm:mt-4">À partir de 690 € HT · Livré sous 72 h · 40 km gratuits autour de Clermont</p>
               </div>
               <ul className="fade-in grid grid-cols-4 gap-3 border-t border-line2 pt-3 sm:gap-6 sm:pt-5 lg:col-span-2" style={{ "--d": "0.9s" } as React.CSSProperties}>
                 {proof.map((p) => (
@@ -237,9 +242,16 @@ export default function Home() {
       <section id="showreel" className="pb-24 sm:pb-36">
         <div className="wrap">
           <Sec n="02" label="Format vertical" title="Format" accent="vertical." text="Pensées pour le pouce : des vidéos 9:16 qui captent l'attention dès la première seconde, du drone FPV aux plans au sol." />
-          {reels.length > 0 && <div className="mb-16"><ReelCarousel reels={reels} /></div>}
-          <div className={`grid items-center gap-12 ${reels.length ? "" : "lg:grid-cols-[24rem_1fr] lg:gap-20"}`}>
-            {!reels.length && <div className="crop mx-auto w-full max-w-[22rem] p-3 lg:max-w-none"><Marks /><Showreel poster={poster} /></div>}
+          {carousel && <div className="mb-16"><ReelCarousel reels={reels} /></div>}
+          <div className={`grid items-center gap-12 ${carousel ? "" : "lg:grid-cols-[24rem_1fr] lg:gap-20"}`}>
+            {!carousel && (
+              <div className="mx-auto w-full max-w-[22rem] lg:max-w-none">
+                <div className="crop p-3"><Marks />
+                  {reel ? <Showreel src={reel.src} poster={reel.poster} label={`${reel.sector}, ${reel.place}`} /> : <Showreel poster={poster} />}
+                </div>
+                {reel && <p className="mono mt-3 text-center"><span className="text-accent">{reel.sector}</span><span className="text-mute"> · {reel.place}{reel.result && ` · ${reel.result}`}</span></p>}
+              </div>
+            )}
             <div>
               <p className="mono text-accent">Inclus dans chaque vidéo</p>
               <ul className="mt-6 border-b border-line2">

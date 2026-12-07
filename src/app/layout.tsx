@@ -16,7 +16,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: "400", variable: "--fo
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.title, template: "%s — Volcadrone Auvergne" },
+  title: { default: site.title, template: "%s | Volcadrone Auvergne" },
   description: site.description,
   alternates: { canonical: "/" },
   openGraph: {

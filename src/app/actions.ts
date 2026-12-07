@@ -41,12 +41,12 @@ export async function sendContact(_prev: ContactState, fd: FormData): Promise<Co
       body: JSON.stringify({
         from: process.env.CONTACT_FROM ?? "Volcadrone <onboarding@resend.dev>",
         to: process.env.CONTACT_TO ?? site.email,
-        subject: `Nouvelle demande — ${values.formule || "Formule à définir"} — ${values.company}`,
+        subject: `Nouvelle demande · ${values.formule || "Formule à définir"} · ${values.company}`,
         text: [
           `Nom : ${values.name}`,
           `Téléphone : ${values.phone}`,
           `Entreprise : ${values.company}`,
-          `Formule : ${values.formule || "—"}`,
+          `Formule : ${values.formule || "non précisée"}`,
           values.city ? `Ville : ${values.city}` : null,
           values.price ? `Estimation : ${values.price}` : null,
           "",

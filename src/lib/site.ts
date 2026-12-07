@@ -1,7 +1,10 @@
+import type { StaticImageData } from "next/image";
+import maisonsArchitectures from "../media/reels/maisons-architectures.webp";
+
 export const site = {
   name: "Volcadrone Auvergne",
   url: "https://volcadrone-auvergne.fr",
-  title: "Volcadrone Auvergne — Vidéos drone FPV prêtes à poster, Clermont-Ferrand",
+  title: "Volcadrone Auvergne | Vidéos drone FPV prêtes à poster, Clermont-Ferrand",
   description:
     "Vidéos verticales prêtes à poster pour Instagram, TikTok, YouTube et Facebook : script, drone FPV intérieur et extérieur, images au sol, montage, voix off et sous-titres. Basé à Clermont-Ferrand, interventions dans toute l'Auvergne.",
   email: "volcadrone@gmail.com",
@@ -14,7 +17,7 @@ export const site = {
   calendly: "https://calendly.com/volcadrone/30min",
   // Mesure d'audience : renseignez les identifiants pour activer Meta Pixel et
   // Google Analytics 4 (bannière de consentement affichée automatiquement).
-  analytics: { metaPixel: "", ga4: "" }, // ex. "1234567890123456", "G-XXXXXXXXXX"
+  analytics: { metaPixel: "1698318604723339", ga4: "G-FLGV69XBFS" },
   socials: [
     { name: "Instagram", url: "https://www.instagram.com/volcadrone.auvergne/" },
     { name: "YouTube", url: "https://www.youtube.com/@VolcadroneAuvergne" },
@@ -59,12 +62,14 @@ export const proof = [
   { value: "RC Pro", label: "Assuré" },
 ];
 
-// Vidéos clients 9:16 (carrousel de la section « Format vertical »).
-// MP4 H.264, 720 × 1280, 10 à 15 s, 3 à 4 Mo, dans public/media/reels/.
-// Vide = le téléphone affiche le showreel actuel. La première vidéo est
-// la seule chargée à l'arrivée : mettez la vidéo construction en premier.
-export const reels: { src: string; poster: string; sector: string; place: string; result?: string }[] = [
-  // { src: "/media/reels/chantier.mp4", poster: "/media/reels/chantier.webp", sector: "BTP · Suivi de chantier", place: "Aubière" },
+// Vidéos clients 9:16 de la section « Format vertical ».
+// MP4 H.264 + AAC, 720 × 1280, dans public/media/reels/ ; image d'aperçu
+// WebP dans src/media/reels/. Vide : le viseur affiche l'ancien showreel.
+// 1 ou 2 vidéos : la première passe dans le viseur (avec le son au clic).
+// 3 et plus : carrousel au-dessus de « Inclus dans chaque vidéo ».
+// Seule la première se charge à l'arrivée : mettez la vidéo construction en premier.
+export const reels: { src: string; poster: StaticImageData; sector: string; place: string; result?: string }[] = [
+  { src: "/media/reels/maisons-architectures.mp4", poster: maisonsArchitectures, sector: "Construction · Maison individuelle", place: "Maisons & Architectures" },
 ];
 
 export const services = [
@@ -81,7 +86,7 @@ export const services = [
   {
     title: "Entreprises locales",
     target: "Commerces, artisans, restaurants, PME",
-    text: "Mettre en avant votre savoir-faire avec de la vraie vidéo : vos lieux, vos équipes, vos produits. Nous écrivons, tournons, montons et vous accompagnons sur la stratégie de diffusion.",
+    text: "Mettre en avant votre savoir-faire avec de la vraie vidéo : vos lieux, vos équipes, vos produits. Nous écrivons, tournons, montons et vous livrons un calendrier de publication.",
   },
   {
     title: "En supplément",
