@@ -20,11 +20,14 @@ SKIP = (".mp4", ".webm")
 
 
 def main() -> None:
+    only = sys.argv[1:]  # ex. : index.html .htaccess (sinon tout le site)
     if not os.path.isdir(LOCAL):
         sys.exit("Dossier out/ absent : lancez d'abord npm run build.")
 
-    # Commandes sftp : un « - » devant ignore l'erreur (dossier déjà présent)
-    cmds = [f"cd {REMOTE}"]
+    # Commandes sftp : un « - » devant ignore l'erreur (dossier déjà présent).
+    # La page « Site en construction » d'OVH (index.html) ne peut pas être
+    # écrasée directement : on la supprime d'abord.
+    cmds = [f"cd {REMOTE}"] + ([] if only and "index.html" not in only else ['-rm "index.html"'])
     count = 0
     for base, dirs, files in os.walk(LOCAL):
         rel = os.path.relpath(base, LOCAL).replace(os.sep, "/")
@@ -32,9 +35,9 @@ def main() -> None:
         for d in sorted(dirs):
             cmds.append(f'-mkdir "{rel + "/" if rel else ""}{d}"')
         for f in sorted(files):
-            if f.endswith(SKIP):
-                continue
             target = f"{rel}/{f}" if rel else f
+            if f.endswith(SKIP) or (only and target not in only):
+                continue
             cmds.append(f'put "{os.path.join(base, f)}" "{target}"')
             count += 1
     cmds.append("bye")
