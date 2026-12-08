@@ -2,6 +2,7 @@
 
 import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { media } from "../lib/site";
 
 const tc = (s: number) => {
   const f = Math.floor((s % 1) * 24);
@@ -55,8 +56,8 @@ export default function Showreel({ src, poster, label }: { src?: string; poster:
         className={`absolute inset-0 size-full ${fit}`}
         aria-label={label ?? "Showreel Volcadrone : vidéo verticale tournée en drone FPV et au sol"}>
         {src ? <source src={src} type="video/mp4" /> : <>
-          <source src="/media/showreel.webm" type="video/webm" />
-          <source src="/media/showreel.mp4" type="video/mp4" />
+          <source src={media("/media/showreel.webm")} type="video/webm" />
+          <source src={media("/media/showreel.mp4")} type="video/mp4" />
         </>}
       </video>
       {/* Interface du viseur */}

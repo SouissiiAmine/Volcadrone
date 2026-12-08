@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Volcadrone Auvergne
 
-## Getting Started
+Site vitrine de [volcadrone-auvergne.fr](https://volcadrone-auvergne.fr) : Next.js en export statique.
 
-First, run the development server:
+## Développement
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Hébergement
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Élément | Où |
+| --- | --- |
+| Site (HTML, JS, images, `contact.php`) | Hébergement OVH `volcadn`, dossier `www/` |
+| Vidéos (`public/media/**/*.mp4`, `.webm`) | Cloudflare R2, bucket `volcadrone`, servi sur `media.volcadrone-auvergne.fr` |
+| DNS | Cloudflare (domaine acheté chez OVH) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `public/.htaccess` : HTTPS, domaine sans www, adresses sans `.html`, en-têtes de sécurité (CSP), cache.
+- `public/contact.php` : formulaire de contact. Envoi par `mail()` d'OVH, ou par Resend si
+  `volcadrone-config.php` existe à la racine de l'hébergement (modèle : `deploy/volcadrone-config.example.php`).
 
-## Learn More
+## Mise en ligne
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run media    # envoie les vidéos nouvelles ou modifiées vers R2
+npm run deploy   # build puis envoi du dossier out/ sur OVH par SFTP (mot de passe demandé)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm run media` lit les identifiants R2 dans `~/Desktop/volcadrone_details`
+(ou le fichier indiqué par `VOLCADRONE_DETAILS`).

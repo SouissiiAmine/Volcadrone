@@ -41,7 +41,6 @@ export type ContactState = {
   status: "idle" | "ok" | "error";
   message: string;
   errors?: Partial<Record<"name" | "phone" | "company" | "consent", string>>;
-  values?: Record<string, string>;
 };
 
 export const nav = [
@@ -62,6 +61,10 @@ export const proof = [
   { value: "RC Pro", label: "Assuré" },
 ];
 
+// Vidéos servies par Cloudflare R2 (bucket « volcadrone ») en production,
+// depuis public/media/ en développement. Envoi : npm run media
+export const media = (path: string) => (process.env.NODE_ENV === "production" ? "https://media.volcadrone-auvergne.fr" : "") + path;
+
 // Vidéos clients 9:16 de la section « Format vertical ».
 // MP4 H.264 + AAC, 720 × 1280, dans public/media/reels/ ; image d'aperçu
 // WebP dans src/media/reels/. Vide : le viseur affiche l'ancien showreel.
@@ -69,7 +72,7 @@ export const proof = [
 // 3 et plus : carrousel au-dessus de « Inclus dans chaque vidéo ».
 // Seule la première se charge à l'arrivée : mettez la vidéo construction en premier.
 export const reels: { src: string; poster: StaticImageData; sector: string; place: string; result?: string }[] = [
-  { src: "/media/reels/maisons-architectures.mp4", poster: maisonsArchitectures, sector: "Construction · Maison individuelle", place: "Maisons & Architectures" },
+  { src: media("/media/reels/maisons-architectures.mp4"), poster: maisonsArchitectures, sector: "Construction · Maison individuelle", place: "Maisons & Architectures" },
 ];
 
 export const services = [
