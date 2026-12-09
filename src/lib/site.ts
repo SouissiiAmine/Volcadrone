@@ -1,6 +1,3 @@
-import type { StaticImageData } from "next/image";
-import maisonsArchitectures from "../media/reels/maisons-architectures.webp";
-
 export const site = {
   name: "Volcadrone Auvergne",
   url: "https://volcadrone-auvergne.fr",
@@ -61,19 +58,19 @@ export const proof = [
   { value: "RC Pro", label: "Assuré" },
 ];
 
-// Vidéos servies par Cloudflare R2 (bucket « volcadrone ») en production,
-// depuis public/media/ en développement. Envoi : npm run media
-export const media = (path: string) => (process.env.NODE_ENV === "production" ? "https://media.volcadrone-auvergne.fr" : "") + path;
+// Vidéos servies par Cloudflare R2 (bucket « volcadrone »), sur media.volcadrone-auvergne.fr.
+// Copies locales dans r2/ ; envoi des fichiers absents du bucket : npm run media
+export const media = (path: string) => "https://media.volcadrone-auvergne.fr" + path;
 
-// Vidéos clients 9:16 de la section « Format vertical ».
-// MP4 H.264 + AAC, 720 × 1280, dans public/media/reels/ ; image d'aperçu
-// WebP dans src/media/reels/. Vide : le viseur affiche l'ancien showreel.
-// 1 ou 2 vidéos : la première passe dans le viseur (avec le son au clic).
-// 3 et plus : carrousel au-dessus de « Inclus dans chaque vidéo ».
-// Seule la première se charge à l'arrivée : mettez la vidéo construction en premier.
-export const reels: { src: string; poster: StaticImageData; sector: string; place: string; result?: string }[] = [
-  { src: media("/media/reels/maisons-architectures.mp4"), poster: maisonsArchitectures, sector: "Construction · Maison individuelle", place: "Maisons & Architectures" },
-];
+// Vidéo de la section « Format vertical ». Le client la remplace lui-même
+// dans le bucket R2 en gardant les mêmes noms (MP4 H.264 9:16, et son image
+// d'aperçu WebP). Cache court : le changement est visible en une heure au
+// plus, ou tout de suite après « Purge cache » dans Cloudflare.
+export const mainVideo = { src: media("/video-principale.mp4"), poster: media("/video-principale.webp") };
+
+// Vidéos clients 9:16 : à partir de 3, carrousel au-dessus de « Inclus dans
+// chaque vidéo » (à la place de la vidéo principale).
+export const reels: { src: string; poster: string; sector: string; place: string; result?: string }[] = [];
 
 export const services = [
   {

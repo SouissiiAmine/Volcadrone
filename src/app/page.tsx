@@ -11,7 +11,7 @@ import Showreel from "../components/Showreel";
 import Tarifs from "../components/Tarifs";
 import Terrain from "../components/Terrain";
 import { puys } from "../lib/geo";
-import { faq, fleet, proof, reels, sectors, services, site, steps } from "../lib/site";
+import { faq, fleet, mainVideo, proof, reels, sectors, services, site, steps } from "../lib/site";
 import agriculture from "../media/agriculture.webp";
 import automobile from "../media/automobile.webp";
 import immobilier from "../media/immobilier.webp";
@@ -20,7 +20,6 @@ import inspection from "../media/inspection.webp";
 import institutions from "../media/institutions.webp";
 import medias from "../media/medias.webp";
 import nautisme from "../media/nautisme.webp";
-import poster from "../media/poster.webp";
 import sport from "../media/sport.webp";
 import tourisme from "../media/tourisme.webp";
 
@@ -139,9 +138,8 @@ function Drawing({ kind }: { kind: (typeof fleet)[number]["kind"] }) {
   );
 }
 
-// Moins de 3 vidéos clients : la première dans le viseur ; sinon, carrousel
+// À partir de 3 vidéos clients, carrousel ; sinon la vidéo principale dans le viseur
 const carousel = reels.length >= 3;
-const reel = reels[0];
 
 export default function Home() {
   return (
@@ -244,14 +242,7 @@ export default function Home() {
           <Sec n="02" label="Format vertical" title="Format" accent="vertical." text="Pensées pour le pouce : des vidéos 9:16 qui captent l'attention dès la première seconde, du drone FPV aux plans au sol." />
           {carousel && <div className="mb-16"><ReelCarousel reels={reels} /></div>}
           <div className={`grid items-center gap-12 ${carousel ? "" : "lg:grid-cols-[24rem_1fr] lg:gap-20"}`}>
-            {!carousel && (
-              <div className="mx-auto w-full max-w-[22rem] lg:max-w-none">
-                <div className="crop p-3"><Marks />
-                  {reel ? <Showreel src={reel.src} poster={reel.poster} label={`${reel.sector}, ${reel.place}`} /> : <Showreel poster={poster} />}
-                </div>
-                {reel && <p className="mono mt-3 text-center"><span className="text-accent">{reel.sector}</span><span className="text-mute"> · {reel.place}{reel.result && ` · ${reel.result}`}</span></p>}
-              </div>
-            )}
+            {!carousel && <div className="crop mx-auto w-full max-w-[22rem] p-3 lg:max-w-none"><Marks /><Showreel {...mainVideo} /></div>}
             <div>
               <p className="mono text-accent">Inclus dans chaque vidéo</p>
               <ul className="mt-6 border-b border-line2">

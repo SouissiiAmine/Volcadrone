@@ -1,8 +1,6 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { media } from "../lib/site";
 
 const tc = (s: number) => {
   const f = Math.floor((s % 1) * 24);
@@ -10,15 +8,13 @@ const tc = (s: number) => {
   return `00:${p(Math.floor(s / 60))}:${p(Math.floor(s % 60))}:${p(f)}`;
 };
 
-// Showreel vertical (9:16) vu à travers l'écran de contrôle du pilote.
-// Sans `src`, l'ancien showreel 16:9 s'affiche en entier au centre du cadre.
-export default function Showreel({ src, poster, label }: { src?: string; poster: StaticImageData; label?: string }) {
+// Vidéo verticale (9:16) vue à travers l'écran de contrôle du pilote.
+export default function Showreel({ src, poster }: { src: string; poster: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const paused = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
-  const fit = src ? "object-cover" : "object-contain";
 
   useEffect(() => {
     const v = ref.current!;
@@ -50,16 +46,10 @@ export default function Showreel({ src, poster, label }: { src?: string; poster:
   const btn = "grid size-12 place-items-center transition-transform hover:scale-110";
   return (
     <div className="relative aspect-[9/16] overflow-hidden rounded-[1.75rem] border-[6px] border-[#0b0a09] bg-ink text-[#ece8de] shadow-2xl">
-      <Image src={poster} alt="" fill placeholder="blur" sizes="(min-width: 1024px) 384px, 90vw" className={fit} />
-      <video ref={ref} muted loop playsInline preload="none"
+      <video ref={ref} muted loop playsInline preload="none" poster={poster} src={src}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        className={`absolute inset-0 size-full ${fit}`}
-        aria-label={label ?? "Showreel Volcadrone : vidéo verticale tournée en drone FPV et au sol"}>
-        {src ? <source src={src} type="video/mp4" /> : <>
-          <source src={media("/media/showreel.webm")} type="video/webm" />
-          <source src={media("/media/showreel.mp4")} type="video/mp4" />
-        </>}
-      </video>
+        className="absolute inset-0 size-full object-cover"
+        aria-label="Vidéo Volcadrone au format vertical 9:16" />
       {/* Interface du viseur */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 p-3 text-[11px]">
         <div className="absolute inset-3 border border-white/25" />

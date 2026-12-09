@@ -31,7 +31,7 @@ export default function ReelCarousel({ reels }: { reels: typeof Reels }) {
       {reels.map((r, i) => (
         <li key={r.src} className="w-[72%] max-w-[20rem] shrink-0 snap-center sm:w-[44%] lg:w-[18rem]">
           <div className="relative aspect-[9/16] overflow-hidden rounded-[1.5rem] border-[5px] border-[#0b0a09] bg-ink shadow-2xl">
-            <video muted loop playsInline preload={i === 0 ? "metadata" : "none"} poster={r.poster.src}
+            <video muted loop playsInline preload={i === 0 ? "metadata" : "none"} poster={r.poster}
               src={i === 0 ? r.src : undefined} data-src={r.src}
               aria-label={`${r.sector}, ${r.place}`} className="absolute inset-0 size-full object-cover" />
           </div>
